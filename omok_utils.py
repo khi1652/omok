@@ -48,3 +48,54 @@ def is_win(board, r, c):
         if total >= WIN:
             return True
     return False
+
+# [블록 6] (dr, dc) 줄이 열린 3인가? : 딱 3개가 이어지고 양 끝이 빈 칸
+def is_open_three(board, r, c, dr, dc):
+    a = count_dir(board, r, c, dr, dc)       # 한쪽 방향
+    b = count_dir(board, r, c, -dr, -dc)     # 반대 방향
+    if 1 + a + b != 3:
+        return False
+    r1 = r + (a + 1) * dr                    # 한쪽 끝 바로 다음 칸
+    c1 = c + (a + 1) * dc
+    r2 = r - (b + 1) * dr                    # 반대쪽 끝 바로 다음 칸
+    c2 = c - (b + 1) * dc
+    return can_place(board, r1, c1) and can_place(board, r2, c2)
+
+
+# [블록 7] 3-3인가? : 열린 3이 두 줄 이상 생기면 금지
+def is_double_three(board, r, c):
+    count = 0
+    for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
+        if is_open_three(board, r, c, dr, dc):
+            count += 1
+    return count >= 2
+
+
+# [블록 8] 판이 꽉 찼는가? (무승부)
+def is_full(board):
+    for row in board:
+        if EMPTY in row:
+            return False
+    return True
+
+
+# [블록 9] 다음 차례 : 흑 / 백
+def next_turn(stone):
+    if stone == BLACK:
+        return WHITE
+    return BLACK
+
+
+# [블록 10] 판을 화면용 글자로 (콘솔용)
+def board_text(board):
+    shape = {BLACK: '●', WHITE: '○', EMPTY: '·'}
+    head = '   '
+    for c in range(SIZE):
+        head += str(c % 10) + ' '
+    lines = [head]
+    for r in range(SIZE):
+        line = []
+        for c in range(SIZE):
+            line.append(shape[board[r][c]])
+        lines.append(f'{r:2} ' + ' '.join(line))
+    return '\n'.join(lines)
