@@ -59,9 +59,14 @@ else:
         st.warning(st.session_state.msg)
 
     history = st.session_state.history
-    last = history[-1]                              # 마지막 수
-
-
+    # [AI 활용 - 오류 수정]
+    # 게임 시작 직후 history가 비어 있어 history[-1]에서 IndexError가 남.
+    # Claude에게 질문 → 리스트가 비어 있는지 먼저 확인하는 조건문을 추가함.
+    if history:
+        last = history[-1]                          # 둔 수가 있을 때만 마지막 수
+    else:
+        last = None                                 # 아직 둔 수가 없음
+    
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
