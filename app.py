@@ -102,7 +102,11 @@ else:
                     board[r][c] = EMPTY          # 흑 장목이면 되돌리기
                     history.pop()
                     st.session_state.msg = '흑은 장목(6개 이상) 금지입니다. 다른 곳에 두세요.'
-                elif is_double_three(board, r, c):
+                # [AI 활용 - 오류 분석]
+                # 백도 3-3 금지에 걸리는 문제를 Claude에게 질문함.
+                # 3-3 줄에 stone == BLACK 조건이 빠진 것이 원인이라는 답을 받아 추가함.
+                # 판정 순서(승리 → 흑 장목 → 흑 3-3 → 무승부 → 차례)는 맞다고 확인함.
+                elif stone == BLACK and is_double_three(board, r, c):
                     board[r][c] = EMPTY
                     history.pop()                    # 금지 수 기록도 지우기          # 3-3이면 되돌리기
                     st.session_state.msg = '3-3 금지 자리입니다. 다른 곳에 두세요.'
