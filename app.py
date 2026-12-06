@@ -39,8 +39,15 @@ def go_home():                       # [처음으로 돌아가기] : 전적도 0
 def undo():                          # [무르기] : 마지막 한 수 되돌리기
     board = st.session_state.board
     history = st.session_state.history
+    # [AI 활용 - 오류 수정]
+    # 무르기 후 차례가 그대로 남는 문제를 Claude에게 질문함.
+    # 돌을 되돌릴 때 차례도 한 번 되돌려야 한다는 답을 듣고 적용함.
+    # 차례 바꾸기는 AI가 쓴 조건식 대신 블록 9 next_turn()을 사용함.
+    if not history:                  # 무를 수가 없으면 그냥 종료 (AI 제안)
+        return
     r, c = history.pop()             # 마지막 수 꺼내기
     board[r][c] = EMPTY              # 그 칸 비우기
+    st.session_state.stone = next_turn(st.session_state.stone)   # 차례 되돌리기
     st.session_state.msg = ''
 
 
