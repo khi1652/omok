@@ -24,7 +24,11 @@ while True:
         print(board_text(board))
         print(f'{stone}이 이겼습니다!')
         break
-    if is_double_three(board, r, c):
+    if stone == BLACK and is_overline(board, r, c):
+        board[r][c] = EMPTY                  # 흑 장목이면 되돌리기
+        print('흑은 장목(6개 이상) 금지입니다. 다른 곳에 두세요.')
+        continue
+    if stone == BLACK and is_double_three(board, r, c):
         board[r][c] = EMPTY                  # 되돌리기
         print('3-3 금지 자리입니다. 다른 곳에 두세요.')
         continue

@@ -98,7 +98,15 @@ else:
                 if is_win(board, r, c):
                     st.session_state.result = stone
                     st.session_state.wins[stone] += 1
-                elif is_double_three(board, r, c):
+                elif stone == BLACK and is_overline(board, r, c):
+                    board[r][c] = EMPTY          # 흑 장목이면 되돌리기
+                    history.pop()
+                    st.session_state.msg = '흑은 장목(6개 이상) 금지입니다. 다른 곳에 두세요.'
+                # [AI 활용 - 오류 분석]
+                # 백도 3-3 금지에 걸리는 문제를 Claude에게 질문함.
+                # 3-3 줄에 stone == BLACK 조건이 빠진 것이 원인이라는 답을 받아 추가함.
+                # 판정 순서(승리 → 흑 장목 → 흑 3-3 → 무승부 → 차례)는 맞다고 확인함.
+                elif stone == BLACK and is_double_three(board, r, c):
                     board[r][c] = EMPTY
                     history.pop()                    # 금지 수 기록도 지우기          # 3-3이면 되돌리기
                     st.session_state.msg = '3-3 금지 자리입니다. 다른 곳에 두세요.'
@@ -126,8 +134,10 @@ st.subheader(f'전적 : 흑 {wins[BLACK]}승, 백 {wins[WHITE]}승')
 st.markdown('''
 **게임 규칙**
 - 15×15 판에 흑과 백이 번갈아 한 개씩 돌을 놓는다.
-- 가로 · 세로 · 대각선으로 5개를 먼저 이으면 승리한다.
-- 흑 · 백 모두 **3-3 금지** : 한 번에 열린 3을 두 줄 만드는 자리에는 둘 수 없다.
-- [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
+- 흑 : 가로 · 세로 · 대각선으로 **정확히 5개**를 이으면 승리한다.
+- 백 : 가로 · 세로 · 대각선으로 **5개 이상**을 이으면 승리한다.
+- 흑만 **3-3 금지** : 한 번에 열린 3을 두 줄 만드는 자리에는 둘 수 없다.
+- 흑만 **장목 금지** : 6개 이상 이어지는 자리에는 둘 수 없다.
+- 백은 3-3과 장목(6목 이상)이 모두 허용된다.- [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
 ''')
