@@ -36,6 +36,21 @@ def go_home():                       # [처음으로 돌아가기] : 전적도 0
     st.session_state.page = 'start'
 
 
+def undo():                          # [무르기] : 마지막 한 수 되돌리기
+    board = st.session_state.board
+    history = st.session_state.history
+    # [AI 활용 - 오류 수정]
+    # 무르기 후 차례가 그대로 남는 문제를 Claude에게 질문함.
+    # 돌을 되돌릴 때 차례도 한 번 되돌려야 한다는 답을 듣고 적용함.
+    # 차례 바꾸기는 AI가 쓴 조건식 대신 블록 9 next_turn()을 사용함.
+    if not history:                  # 무를 수가 없으면 그냥 종료 (AI 제안)
+        return
+    r, c = history.pop()             # 마지막 수 꺼내기
+    board[r][c] = EMPTY              # 그 칸 비우기
+    st.session_state.stone = next_turn(st.session_state.stone)   # 차례 되돌리기
+    st.session_state.msg = ''
+
+
 if 'page' not in st.session_state:   # 처음 접속했을 때만
     go_home()
 
@@ -99,9 +114,11 @@ else:
     elif done:
         st.success(f'{st.session_state.result}이 이겼습니다!')
 
-    c1, c2 = st.columns(2)
-    c1.button('새 게임', on_click=go_start, use_container_width=True)
-    c2.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
+    c1, c2, c3 = st.columns(3)
+    c1.button('무르기', on_click=undo, disabled=done or not history,
+              use_container_width=True)
+    c2.button('새 게임', on_click=go_start, use_container_width=True)
+    c3.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
 
 # 전적 · 게임 규칙 (항상 아래에)
 wins = st.session_state.wins
