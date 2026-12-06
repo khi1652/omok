@@ -41,13 +41,20 @@ def count_dir(board, r, c, dr, dc):
     return count
 
 
-# [블록 5] 방금 둔 (r, c)로 이겼는가? : 4줄 × 양쪽 방향
+# [블록 5] 방금 둔 (r, c)로 이겼는가? : 흑은 정확히 5, 백은 5 이상
+# [AI 활용 - 코드 작성]
+# 흑 · 백 승리 조건의 비교 연산자를 Claude에게 질문함.
+# 흑은 == (정확히 5개), 백은 >= (5개 이상)를 쓰라는 답을 받아 빈칸을 채움.
 def is_win(board, r, c):
+    stone = board[r][c]                      # 방금 둔 돌 : '흑' 또는 '백'
     for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
         total = 1 + count_dir(board, r, c, dr, dc) + count_dir(board, r, c, -dr, -dc)
-        if total >= WIN:
+        if stone == BLACK and total == WIN:  # 흑 : 정확히 5개
+            return True
+        if stone == WHITE and total >= WIN:  # 백 : 5개 이상
             return True
     return False
+
 
 # [블록 6] (dr, dc) 줄이 열린 3인가? : 딱 3개가 이어지고 양 끝이 빈 칸
 def is_open_three(board, r, c, dr, dc):
@@ -99,3 +106,16 @@ def board_text(board):
             line.append(shape[board[r][c]])
         lines.append(f'{r:2} ' + ' '.join(line))
     return '\n'.join(lines)
+
+
+    
+# [블록 11] 장목인가? : 한 줄이라도 6개 이상(total > WIN)이면 True
+# [AI 활용 - 코드 작성]
+# 함수 전체를 Claude가 작성함. is_win과 같은 구조로 4줄을 검사하고,
+# 6개 이상인 줄이 하나라도 있으면 바로 True를 돌려줌.
+def is_overline(board, r, c):
+    for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
+        total = 1 + count_dir(board, r, c, dr, dc) + count_dir(board, r, c, -dr, -dc)
+        if total > WIN:
+            return True
+    return False
