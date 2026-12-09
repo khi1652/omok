@@ -4,6 +4,9 @@ from omok_utils import *
 st.set_page_config(page_title='오목', layout='wide')   # 15칸 // 넓은 화면
 
 # 휴대폰처럼 좁은 화면에서도 15칸을 한 줄에 놓기
+# [AI 활용 - 코드 작성]
+# PC에서 오목판 칸이 직사각형으로 보이는 문제를 Claude에게 질문함.
+# 칸이 15개인 줄만(:has) 골라 폭을 560px로 줄이고 버튼을 정사각형(aspect-ratio)으로 만드는 CSS를 받아 추가함.
 st.markdown('''
 <style>
 @media (max-width: 640px) {
@@ -11,6 +14,17 @@ st.markdown('''
   div[data-testid="stHorizontalBlock"] > div { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
   div[data-testid="stHorizontalBlock"] button { padding: 0 !important; min-height: 1.6rem !important; }
   div[data-testid="stVerticalBlock"] { gap: 3px !important; }
+}
+/* PC에서도 오목판 칸을 정사각형으로 (칸이 15개인 줄만) */
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(15)) {
+  max-width: 560px !important;
+  margin: 0 auto !important;
+}
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(15)) button {
+  aspect-ratio: 1 / 1 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
 }
 </style>
 ''', unsafe_allow_html=True)
