@@ -119,3 +119,19 @@ def is_overline(board, r, c):
         if total > WIN:
             return True
     return False
+
+# [블록 12] (r, c)가 지금 차례 stone에게 금지 자리인가? (심화 B)
+def is_forbidden(board, r, c, stone):
+    if stone == WHITE:                   # 백은 금지 규칙이 없음 (심화 A)
+        return False
+    if not can_place(board, r, c):       # 이미 돌이 있는 칸은 검사 안 함
+        return False
+    board[r][c] = stone                  # ① 놓아 보기
+    result = False
+    if not is_win(board, r, c):          # ② 이기는 자리는 금지 아님
+        result = is_double_three(board, r, c) or is_overline(board, r, c)
+     # [AI 활용 - 오류 수정]
+    # 금지 자리 검사 후 판 전체에 흑돌이 생기는 문제를 Claude에게 질문함.
+    # 놓아 본 돌을 되돌리지 않은 것이 원인 → 검사가 끝나면 반드시 빈 칸으로 되돌림.
+    board[r][c] = EMPTY                  # ③ 되돌리기
+    return result
