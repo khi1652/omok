@@ -88,8 +88,13 @@ else:
             kind = 'secondary'                      # 흰 버튼
             if (r, c) == last:
                 kind = 'primary'                    # 마지막 수는 빨간 버튼
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}', type=kind,
+            ban = not done and is_forbidden(board, r, c, st.session_state.stone)
+            label = MARK[board[r][c]]
+            if ban:
+                label = '❌'                         # 금지 자리는 ❌
+            clicked = cols[c].button(label, key=f'{r}-{c}', type=kind, disabled=ban,
                                      use_container_width=True)
+            
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
                 board[r][c] = stone
