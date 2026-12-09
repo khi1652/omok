@@ -7,6 +7,7 @@ st.set_page_config(page_title='오목', layout='wide')   # 15칸 // 넓은 화�
 # [AI 활용 - 코드 작성]
 # PC에서 오목판 칸이 직사각형으로 보이는 문제를 Claude에게 질문함.
 # 칸이 15개인 줄만(:has) 골라 폭을 560px로 줄이고 버튼을 정사각형(aspect-ratio)으로 만드는 CSS를 받아 추가함.
+# 1차 적용 후 칸이 너무 작아서, AI 답변의 gap: 2px를 추가해 칸 사이 간격을 줄임.
 st.markdown('''
 <style>
 @media (max-width: 640px) {
@@ -19,6 +20,7 @@ st.markdown('''
 div[data-testid="stHorizontalBlock"]:has(> div:nth-child(15)) {
   max-width: 560px !important;
   margin: 0 auto !important;
+    gap: 2px !important;
 }
 div[data-testid="stHorizontalBlock"]:has(> div:nth-child(15)) button {
   aspect-ratio: 1 / 1 !important;
